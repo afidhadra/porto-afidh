@@ -13,6 +13,7 @@ withDefaults(defineProps<{ work: Work; index: number; particle?: string }>(), { 
     class="group relative block border border-dashed border-th-border bg-th-raised/60 p-6 backdrop-blur-sm transition-colors hover:border-th-accent sm:p-8"
     :aria-label="`${work.title} di GitHub`"
     :data-particle="particle"
+    data-cursor="View repo"
   >
     <div class="flex items-start justify-between gap-4">
       <span class="font-bit text-sm text-th-text-3">0{{ index + 1 }}</span>

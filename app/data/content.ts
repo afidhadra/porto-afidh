@@ -26,6 +26,8 @@ export interface Work {
   description: string;
   repo: string;
   featured?: boolean;
+  word: string;
+  gradient: string;
 }
 
 export const works: Work[] = [
@@ -37,6 +39,8 @@ export const works: Work[] = [
     description:
       "CLI dan TUI interaktif untuk mengelola database containerized di Docker/Podman — dibuat agar urusan database lokal tidak lagi lewat belasan perintah manual.",
     repo: "TUIdb",
+    word: "TUIdb",
+    gradient: "linear-gradient(135deg, #1e1b4b 0%, #6d28d9 58%, #111827 115%)",
     featured: true,
   },
   {
@@ -47,6 +51,8 @@ export const works: Work[] = [
     description:
       "Sistem absensi dinamis multi-instansi — satu codebase, banyak penyewa, jadwal dan aturan kehadiran yang bisa dikonfigurasi per instansi.",
     repo: "SISTEM-ABSENSI",
+    word: "ABSEN",
+    gradient: "linear-gradient(135deg, #7c2d12 0%, #ea580c 58%, #111827 115%)",
     featured: true,
   },
   {
@@ -57,6 +63,8 @@ export const works: Work[] = [
     description:
       "API absensi berbasis GPS dengan validasi lokasi di sisi server, ditulis dalam Rust untuk throughput dan keamanan yang lebih ketat.",
     repo: "absensi-gps-api",
+    word: "GPS",
+    gradient: "linear-gradient(135deg, #022c22 0%, #059669 58%, #111827 115%)",
     featured: true,
   },
   {
@@ -67,6 +75,8 @@ export const works: Work[] = [
     description:
       "Backend point-of-sale untuk bisnis frozen food — katalog produk, transaksi, dan laporan penjualan melalui REST API.",
     repo: "frozen-pos-api",
+    word: "FROZEN",
+    gradient: "linear-gradient(135deg, #082f49 0%, #0284c7 58%, #111827 115%)",
     featured: true,
   },
   {
@@ -77,6 +87,8 @@ export const works: Work[] = [
     description:
       "Sistem Informasi Mahasiswa Aktif — pendataan dan pelaporan aktivitas mahasiswa dalam satu aplikasi web.",
     repo: "SIMAKTIF",
+    word: "SIMAK",
+    gradient: "linear-gradient(135deg, #500724 0%, #db2777 58%, #111827 115%)",
   },
   {
     slug: "baraya-group",
@@ -86,6 +98,8 @@ export const works: Work[] = [
     description:
       "Aplikasi web untuk Baraya Group dengan fokus alur bisnis dan pengelolaan data operasional.",
     repo: "BARAYA-GROUP",
+    word: "BARAYA",
+    gradient: "linear-gradient(135deg, #1a2e05 0%, #65a30d 58%, #111827 115%)",
   },
 ];
 

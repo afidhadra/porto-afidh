@@ -28,7 +28,11 @@ useSeoMeta({
           <div class="flex items-start gap-5">
             <span class="font-bit text-sm text-th-text-3">0{{ i + 1 }}</span>
             <div>
-              <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{{ exp.title }}</h2>
+              <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">
+                <NuxtLink :to="`/lab/${exp.slug}`" data-cursor="Open" class="transition-colors hover:text-th-accent">
+                  {{ exp.title }}
+                </NuxtLink>
+              </h2>
               <p class="mt-1 max-w-xl text-th-text-2">{{ exp.description }}</p>
             </div>
           </div>

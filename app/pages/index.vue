@@ -74,7 +74,7 @@ const marqueeB = ["rust.", "go.", "typescript.", "python.", "react.", "postgresq
   <div>
     <!-- HERO -->
     <section
-      data-particle="rose"
+      data-particle="rose" data-ruler="Intro" data-cursor="View"
       class="relative flex min-h-svh flex-col justify-end px-6 pb-10 pt-36 lg:px-[5%]"
     >
       <div class="mx-auto w-full max-w-site">
@@ -144,7 +144,7 @@ const marqueeB = ["rust.", "go.", "typescript.", "python.", "react.", "postgresq
     </div>
 
     <!-- SELECTED WORKS -->
-    <section class="px-6 py-[10vh] lg:px-[5%]">
+    <section data-ruler="Selected works" class="px-6 py-[10vh] lg:px-[5%]">
       <div class="mx-auto max-w-site">
         <p data-reveal class="text-[11px] uppercase tracking-[0.35em] text-th-text-3">Recent work</p>
         <div class="mt-3 flex flex-wrap items-end justify-between gap-6">
@@ -183,7 +183,7 @@ const marqueeB = ["rust.", "go.", "typescript.", "python.", "react.", "postgresq
     </div>
 
     <!-- LAB -->
-    <section data-particle="cube" class="px-6 py-[10vh] lg:px-[5%]">
+    <section data-particle="cube" data-ruler="Lab" class="px-6 py-[10vh] lg:px-[5%]">
       <div class="mx-auto max-w-site">
         <p data-reveal class="text-[11px] uppercase tracking-[0.35em] text-th-text-3">Experiments</p>
         <div class="mt-3 flex flex-wrap items-end justify-between gap-6">
@@ -198,7 +198,8 @@ const marqueeB = ["rust.", "go.", "typescript.", "python.", "react.", "postgresq
           <NuxtLink
             v-for="exp in experiments.slice(0, 3)"
             :key="exp.slug"
-            to="/lab"
+            :to="`/lab/${exp.slug}`"
+            data-cursor="Open"
             class="group flex items-center justify-between gap-6 border-b border-dashed border-th-border py-6"
           >
             <span>
@@ -215,7 +216,7 @@ const marqueeB = ["rust.", "go.", "typescript.", "python.", "react.", "postgresq
     </section>
 
     <!-- ARTICLES -->
-    <section data-particle="typewriter" class="px-6 py-[10vh] lg:px-[5%]">
+    <section data-particle="typewriter" data-ruler="Writing" class="px-6 py-[10vh] lg:px-[5%]">
       <div class="mx-auto max-w-site">
         <p data-reveal class="text-[11px] uppercase tracking-[0.35em] text-th-text-3">Writing</p>
         <div class="mt-3 flex flex-wrap items-end justify-between gap-6">
@@ -230,7 +231,8 @@ const marqueeB = ["rust.", "go.", "typescript.", "python.", "react.", "postgresq
           <NuxtLink
             v-for="article in articles"
             :key="article.slug"
-            to="/blog"
+            :to="`/blog/${article.slug}`"
+            data-cursor="Read"
             class="group border border-dashed border-th-border bg-th-raised/60 p-6 backdrop-blur-sm transition-colors hover:border-th-accent"
           >
             <p class="text-[11px] uppercase tracking-[0.25em] text-th-text-3">
@@ -249,7 +251,7 @@ const marqueeB = ["rust.", "go.", "typescript.", "python.", "react.", "postgresq
     </section>
 
     <!-- STACK -->
-    <section data-particle="textstack" class="px-6 py-[10vh] lg:px-[5%]">
+    <section data-particle="textstack" data-ruler="Tech stack" class="px-6 py-[10vh] lg:px-[5%]">
       <div class="mx-auto max-w-site">
         <p data-reveal class="text-[11px] uppercase tracking-[0.35em] text-th-text-3">Toolbox</p>
         <h2 data-reveal class="mt-3 text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl">

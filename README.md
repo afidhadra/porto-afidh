@@ -26,6 +26,7 @@ Stack: Nuxt 4, Tailwind CSS v4, GSAP + ScrollTrigger, Lenis.
 
 ## Status
 
-Fase 1 selesai: fondasi visual dark/light, header + menu fullscreen, terminal
-mode, hero + semua section beranda, dan halaman works/blog/lab/demos.
-Konten karya diambil dari repo GitHub Afidh Adra (`afidhadra`).
+Sudah: fondasi visual dark/light, header + menu fullscreen, terminal mode,
+partikel WebGL (20 ribu titik GPU, berwarna, bentukan per-section, pecah saat
+kursor menyentuh), carousel 3D untuk `/works`, transisi halaman dual-layer
+clip-path, cursor chip, scroll ruler, dan halaman detail artikel/eksperimen.

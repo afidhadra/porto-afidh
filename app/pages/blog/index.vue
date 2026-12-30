@@ -30,7 +30,11 @@ useSeoMeta({
             <span class="text-th-accent">{{ article.date }}</span> · {{ article.readTime }}
           </p>
           <div>
-            <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ article.title }}</h2>
+            <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">
+              <NuxtLink :to="`/blog/${article.slug}`" data-cursor="Read" class="transition-colors hover:text-th-accent">
+                {{ article.title }}
+              </NuxtLink>
+            </h2>
             <p class="mt-3 max-w-2xl leading-relaxed text-th-text-2">{{ article.excerpt }}</p>
           </div>
         </article>

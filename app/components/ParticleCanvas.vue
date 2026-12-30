@@ -1061,6 +1061,11 @@ onMounted(() => {
   };
   window.addEventListener("pointermove", onPointerMove);
   window.addEventListener("pointerdown", onPointerDown);
+  const onParticleEvent = (e: Event) => {
+    const detail = (e as CustomEvent<string>).detail;
+    if (typeof detail === "string" && detail) setShape(detail);
+  };
+  window.addEventListener("porto:particle", onParticleEvent as EventListener);
   window.addEventListener("pointerout", onPointerOut);
   window.addEventListener("pointerup", onPointerUp);
   window.addEventListener("blur", onPointerGone);
@@ -1074,6 +1079,7 @@ onMounted(() => {
     window.removeEventListener("resize", onResize);
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("pointerdown", onPointerDown);
+    window.removeEventListener("porto:particle", onParticleEvent as EventListener);
     window.removeEventListener("pointerout", onPointerOut);
     window.removeEventListener("pointerup", onPointerUp);
     window.removeEventListener("blur", onPointerGone);

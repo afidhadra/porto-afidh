@@ -74,6 +74,9 @@ onBeforeUnmount(() => lenis?.destroy());
     <SiteHeader />
     <MenuOverlay />
     <TerminalOverlay />
+    <PageTransition />
+    <CursorChip />
+    <ScrollRuler />
     <main id="main-content" tabindex="-1" class="relative z-[2] outline-none">
       <slot />
     </main>

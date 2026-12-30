@@ -43,6 +43,7 @@ onMounted(() => {
         <button
           type="button"
           aria-label="Toggle theme"
+          data-cursor="Try switching the theme"
           :aria-pressed="isLight"
           class="grid size-9 place-items-center border border-th-border-hard text-th-text-2 transition-colors hover:border-th-accent hover:text-th-accent"
           @click="toggleTheme"
