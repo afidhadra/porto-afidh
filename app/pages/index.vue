@@ -168,20 +168,6 @@ const marqueeB = ["rust.", "go.", "typescript.", "python.", "react.", "postgresq
       </div>
     </section>
 
-    <!-- MARQUEE -->
-    <div aria-hidden="true" class="overflow-hidden border-y border-dashed border-th-border-hard py-4">
-      <div class="marquee-track gap-0">
-        <span v-for="repeat in 2" :key="`a-${repeat}`" class="flex shrink-0 items-center">
-          <span v-for="word in marqueeA" :key="word" class="px-4 text-xl font-semibold lowercase tracking-tight text-th-text-2">{{ word }}</span>
-        </span>
-      </div>
-      <div class="marquee-track reverse mt-2 gap-0">
-        <span v-for="repeat in 2" :key="`b-${repeat}`" class="flex shrink-0 items-center">
-          <span v-for="word in marqueeB" :key="word" class="px-4 text-xl font-semibold lowercase tracking-tight text-th-text-3">{{ word }}</span>
-        </span>
-      </div>
-    </div>
-
     <!-- LAB -->
     <section data-particle="cube" data-ruler="Lab" class="px-6 py-[10vh] lg:px-[5%]">
       <div class="mx-auto max-w-site">
@@ -249,6 +235,21 @@ const marqueeB = ["rust.", "go.", "typescript.", "python.", "react.", "postgresq
         </NuxtLink>
       </div>
     </section>
+
+    <!-- MARQUEE -->
+    <div aria-hidden="true" class="overflow-hidden border-y border-dashed border-th-border-hard py-4">
+      <div class="marquee-track">
+        <span v-for="repeat in 2" :key="`m-${repeat}`" class="flex shrink-0 items-center">
+          <span
+            v-for="word in ['systems.', 'apis.', 'tools.', 'motion.', 'rust.', 'go.', 'typescript.', 'webgl.']"
+            :key="word"
+            class="px-5 text-lg font-semibold lowercase tracking-tight text-th-text-2"
+          >
+            {{ word }}<span class="ml-5 text-th-accent">*</span>
+          </span>
+        </span>
+      </div>
+    </div>
 
     <!-- STACK -->
     <section data-particle="textstack" data-ruler="Tech stack" class="px-6 py-[10vh] lg:px-[5%]">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { site, works } from "~/data/content";
+import PosterImage from "~/components/PosterImage.vue";
 
 const stageEl = ref<HTMLElement | null>(null);
 const bendEl = ref<HTMLDivElement | null>(null);
@@ -258,6 +259,11 @@ onMounted(() => {
             class="absolute inset-0 overflow-hidden shadow-2xl shadow-black/60"
             :style="{ background: work.gradient }"
           >
+            <PosterImage
+              :poster="work.poster"
+              :alt="`Poster ${work.title}`"
+              :gradient="work.gradient"
+            />
             <span
               class="absolute inset-0 opacity-25"
               style="background-image: repeating-linear-gradient(to right, rgba(255,255,255,0.5) 0 1px, transparent 1px 72px), repeating-linear-gradient(to bottom, rgba(255,255,255,0.5) 0 1px, transparent 1px 72px)"

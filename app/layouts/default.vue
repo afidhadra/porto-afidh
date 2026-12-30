@@ -4,6 +4,7 @@ import { useMenuOpen, useTerminalOpen } from "~/composables/useSiteUi";
 
 const terminalOpen = useTerminalOpen();
 const menuOpen = useMenuOpen();
+const introDone = ref(false);
 const route = useRoute();
 let lenis: Lenis | undefined;
 
@@ -74,6 +75,7 @@ onBeforeUnmount(() => lenis?.destroy());
     <SiteHeader />
     <MenuOverlay />
     <TerminalOverlay />
+    <IntroLoader v-if="!introDone" @done="introDone = true" />
     <PageTransition />
     <CursorChip />
     <ScrollRuler />

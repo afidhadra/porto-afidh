@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Work } from "~/data/content";
 import { site } from "~/data/content";
+import PosterImage from "~/components/PosterImage.vue";
 
 withDefaults(defineProps<{ work: Work; index: number; particle?: string }>(), { particle: undefined });
 </script>
@@ -10,20 +11,34 @@ withDefaults(defineProps<{ work: Work; index: number; particle?: string }>(), { 
     :href="`${site.github}/${work.repo}`"
     target="_blank"
     rel="noopener"
-    class="group relative block border border-dashed border-th-border bg-th-raised/60 p-6 backdrop-blur-sm transition-colors hover:border-th-accent sm:p-8"
+    class="group relative block border border-dashed border-th-border bg-th-raised/60 transition-colors hover:border-th-accent"
     :aria-label="`${work.title} di GitHub`"
     :data-particle="particle"
     data-cursor="View repo"
   >
-    <div class="flex items-start justify-between gap-4">
-      <span class="font-bit text-sm text-th-text-3">0{{ index + 1 }}</span>
+    <div class="relative mt-1 aspect-[16/7] overflow-hidden border-b border-dashed border-th-border">
+      <PosterImage
+        :poster="work.poster"
+        :alt="`Poster ${work.title}`"
+        :gradient="work.gradient"
+      />
       <span
+        class="absolute left-3 top-3 border border-dashed border-white/40 bg-black/40 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-white/80"
         aria-hidden="true"
-        class="text-xl text-th-text-3 transition-all group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-th-accent"
-        >↗</span
       >
+        {{ work.title }}
+      </span>
     </div>
-    <h3 class="mt-10 text-3xl font-bold tracking-tight sm:text-4xl">
+    <div class="p-6 sm:p-8">
+      <div class="flex items-start justify-between gap-4">
+        <span class="font-bit text-sm text-th-text-3">0{{ index + 1 }}</span>
+        <span
+          aria-hidden="true"
+          class="text-xl text-th-text-3 transition-all group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-th-accent"
+          >↗</span
+        >
+      </div>
+      <h3 class="mt-10 text-3xl font-bold tracking-tight sm:text-4xl">
       <RollText :text="work.title" />
     </h3>
     <p class="mt-1 text-[11px] uppercase tracking-[0.3em] text-th-accent">{{ work.category }}</p>
@@ -37,5 +52,6 @@ withDefaults(defineProps<{ work: Work; index: number; particle?: string }>(), { 
         {{ s }}
       </li>
     </ul>
+    </div>
   </a>
 </template>
