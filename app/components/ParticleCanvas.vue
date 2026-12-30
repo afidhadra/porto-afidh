@@ -22,8 +22,8 @@ const terminalOpen = useTerminalOpen();
 const SIZE = 144; // 144 x 144 = 20,736 particles
 const COUNT = SIZE * SIZE;
 
-type P3 = { x: number; y: number; z: number; nx: number; ny: number; nz: number };
-type ShapeData = { positions: Float32Array; normals: Float32Array };
+type P3 = { x: number; y: number; z: number; nx: number; ny: number; nz: number; cr?: number; cg?: number; cb?: number };
+type ShapeData = { positions: Float32Array; normals: Float32Array; colors: Float32Array };
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 const frac = (n: number) => n - Math.floor(n);
@@ -60,6 +60,7 @@ function buildData(pts: P3[], rng: () => number): ShapeData {
   const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1e-6);
   const positions = new Float32Array(COUNT * 3);
   const normals = new Float32Array(COUNT * 3);
+  const colors = new Float32Array(COUNT * 3);
   const jitter = src.length < COUNT ? 0.006 : 0;
   for (let i = 0; i < COUNT; i++) {
     const p = src[Math.floor((i / COUNT) * src.length)]!;
@@ -70,8 +71,11 @@ function buildData(pts: P3[], rng: () => number): ShapeData {
     normals[i * 3] = n.nx;
     normals[i * 3 + 1] = n.ny;
     normals[i * 3 + 2] = n.nz;
+    colors[i * 3] = p.cr ?? 1;
+    colors[i * 3 + 1] = p.cg ?? 1;
+    colors[i * 3 + 2] = p.cb ?? 1;
   }
-  return { positions, normals };
+  return { positions, normals, colors };
 }
 
 /* ---------------- original parametric point-cloud generators ---------------- */
@@ -315,8 +319,8 @@ function textRaw(lines: string[], fontPx: number): P3[] {
 let rosePointCache: P3[] | null = null;
 
 function sampleRoseImage(img: HTMLImageElement): P3[] {
-  const W = Math.min(420, img.naturalWidth || 420);
-  const H = Math.round((W * (img.naturalHeight || 560)) / (img.naturalWidth || 420));
+  const W = Math.min(520, img.naturalWidth || 520);
+  const H = Math.round((W * (img.naturalHeight || 800)) / (img.naturalWidth || 520));
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
@@ -324,24 +328,31 @@ function sampleRoseImage(img: HTMLImageElement): P3[] {
   if (!g) return [];
   g.drawImage(img, 0, 0, W, H);
   const data = g.getImageData(0, 0, W, H).data;
+  const lum = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) {
+    lum[i] = (0.299 * data[i * 4]! + 0.587 * data[i * 4 + 1]! + 0.114 * data[i * 4 + 2]!) / 255;
+  }
   const pts: P3[] = [];
-  for (let y = 0; y < H; y += 3) {
-    for (let x = 0; x < W; x += 3) {
+  const col = new THREE.Color();
+  for (let y = 0; y < H; y += 2) {
+    for (let x = 0; x < W; x += 2) {
       const i = (y * W + x) * 4;
       const r = data[i]!, gg = data[i + 1]!, b = data[i + 2]!;
-      const a = data[i + 3]!;
-      if (a < 200) continue;
+      if (data[i + 3]! < 200) continue;
       const mx = Math.max(r, gg, b);
       const mn = Math.min(r, gg, b);
-      const lum = (0.299 * r + 0.587 * gg + 0.114 * b) / 255;
+      const lumv = lum[y * W + x]!;
       const sat = mx > 0 ? (mx - mn) / mx : 0;
-      // drop the pale studio background (and any faint caption text)
-      if (lum > 0.8 && sat < 0.22) continue;
+      if (lumv > 0.8 && sat < 0.22) continue;
+      const dx = lum[y * W + Math.min(x + 1, W - 1)]! - lum[y * W + Math.max(x - 1, 0)]!;
+      const dy = lum[Math.min(y + 1, H - 1) * W + x]! - lum[Math.max(y - 1, 0) * W + x]!;
+      col.setRGB(r / 255, gg / 255, b / 255, THREE.SRGBColorSpace);
       pts.push({
         x: x / W,
         y: -y / W,
-        z: Math.max(0, 0.82 - lum) * 0.4,
-        nx: 0, ny: 0, nz: 1,
+        z: Math.max(0, 0.82 - lumv) * 0.45,
+        ...norm3(dx * 2.4, -dy * 2.4, 1),
+        cr: col.r, cg: col.g, cb: col.b,
       });
     }
   }
@@ -352,13 +363,13 @@ function roseRaw(count: number): P3[] {
   return rosePointCache?.length ? rosePointCache : flowerRaw(count);
 }
 
-interface Pose { build: () => ShapeData; spin: number; tilt: number; oscillate?: boolean }
-function pose(name: string, gen: (rng: () => number) => P3[], spin: number, tilt: number, oscillate = false): Pose {
-  return { build: () => buildData(gen(rngFor(name)), rngFor(name + ":jitter")), spin, tilt, oscillate };
+interface Pose { build: () => ShapeData; spin: number; tilt: number; oscillate?: boolean; useColor?: boolean }
+function pose(name: string, gen: (rng: () => number) => P3[], spin: number, tilt: number, oscillate = false, useColor = false): Pose {
+  return { build: () => buildData(gen(rngFor(name)), rngFor(name + ":jitter")), spin, tilt, oscillate, useColor };
 }
 const POSES: Record<string, Pose> = {
   flower: pose("flower", (r) => flowerRaw(COUNT), 0, 0.32, true),
-  rose: pose("rose", () => roseRaw(COUNT), 0, 0.22, true),
+  rose: pose("rose", () => roseRaw(COUNT), 0, 0.14, true, true),
   torus: pose("torus", () => torusRaw(COUNT), 0.22, 0.95),
   sphere: pose("sphere", () => sphereRaw(COUNT), 0.18, 0.3),
   cube: pose("cube", (r) => cubeRaw(COUNT, 0.62, 0, r), 0.3, 0.45),
@@ -449,7 +460,13 @@ uniform float uSwitch;
 uniform float uTime;
 uniform vec2 uResolution;
 uniform float uCell;
+uniform sampler2D uColorFromTex;
+uniform sampler2D uColorToTex;
+uniform float uColorMixFrom;
+uniform float uColorMixTo;
 varying float vLight;
+varying vec3 vColor;
+varying float vColorMix;
 
 void main() {
   vec3 pos = texture2D(uPosTex, aRef).xyz;
@@ -460,6 +477,12 @@ void main() {
     uSwitch
   );
   vec3 n = length(nRaw) > 0.0001 ? normalize(nRaw) : vec3(0.0, 0.0, 1.0);
+  vColor = mix(
+    texture2D(uColorFromTex, aRef).xyz,
+    texture2D(uColorToTex, aRef).xyz,
+    uSwitch
+  );
+  vColorMix = mix(uColorMixFrom, uColorMixTo, uSwitch);
   vec4 mv = modelViewMatrix * vec4(pos, 1.0);
   vec3 vn = normalize(normalMatrix * n);
   vec3 lightDir = normalize(vec3(-0.45, 0.6, 0.8));
@@ -482,12 +505,15 @@ void main() {
 const POINTS_FRAG = /* glsl */ `
 uniform vec3 uColor;
 varying float vLight;
+varying vec3 vColor;
+varying float vColorMix;
 void main() {
   vec2 c = gl_PointCoord - 0.5;
   float r = 0.5 * mix(0.55, 1.0, vLight);
   if (dot(c, c) > r * r) discard;
   float a = mix(0.16, 1.0, pow(vLight, 1.5));
-  gl_FragColor = vec4(uColor, a);
+  vec3 col = mix(uColor, vColor * (0.35 + 0.75 * vLight), vColorMix);
+  gl_FragColor = vec4(col, a);
   #include <colorspace_fragment>
 }
 `;
@@ -523,6 +549,12 @@ let activeNormTex: THREE.DataTexture | undefined;
 let fromData: ShapeData | undefined;
 let toData: ShapeData | undefined;
 let activeData: ShapeData | undefined;
+let fromColorTex: THREE.DataTexture | undefined;
+let toColorTex: THREE.DataTexture | undefined;
+let activeColorTex: THREE.DataTexture | undefined;
+let fromColorMix = 0;
+let toColorMix = 0;
+let activeColorMix = 0;
 let switching = false;
 let settledShape = "";
 const poseCache = new Map<string, ShapeData>();
@@ -534,6 +566,7 @@ let lastPointerMoveT = -1e9;
 function makeTextures(data: ShapeData) {
   const posArr = new Float32Array(COUNT * 4);
   const normArr = new Float32Array(COUNT * 4);
+  const colorArr = new Float32Array(COUNT * 4);
   for (let i = 0; i < COUNT; i++) {
     posArr[i * 4] = data.positions[i * 3]!;
     posArr[i * 4 + 1] = data.positions[i * 3 + 1]!;
@@ -543,6 +576,10 @@ function makeTextures(data: ShapeData) {
     normArr[i * 4 + 1] = data.normals[i * 3 + 1]!;
     normArr[i * 4 + 2] = data.normals[i * 3 + 2]!;
     normArr[i * 4 + 3] = 1;
+    colorArr[i * 4] = data.colors[i * 3]!;
+    colorArr[i * 4 + 1] = data.colors[i * 3 + 1]!;
+    colorArr[i * 4 + 2] = data.colors[i * 3 + 2]!;
+    colorArr[i * 4 + 3] = 1;
   }
   const mk = (arr: Float32Array) => {
     const tex = new THREE.DataTexture(arr, SIZE, SIZE, THREE.RGBAFormat, THREE.FloatType);
@@ -553,7 +590,7 @@ function makeTextures(data: ShapeData) {
     tex.needsUpdate = true;
     return tex;
   };
-  return { posTex: mk(posArr), normTex: mk(normArr) };
+  return { posTex: mk(posArr), normTex: mk(normArr), colorTex: mk(colorArr) };
 }
 
 function easeInOutCubic(t: number) {
@@ -568,17 +605,19 @@ function setSwitch(value: number) {
 function blendedData(a: ShapeData, b: ShapeData, t: number): ShapeData {
   const positions = new Float32Array(COUNT * 3);
   const normals = new Float32Array(COUNT * 3);
+  const colors = new Float32Array(COUNT * 3);
   for (let i = 0; i < COUNT; i++) {
     for (let k = 0; k < 3; k++) {
       positions[i * 3 + k] = a.positions[i * 3 + k]! * (1 - t) + b.positions[i * 3 + k]! * t;
       normals[i * 3 + k] = a.normals[i * 3 + k]! * (1 - t) + b.normals[i * 3 + k]! * t;
+      colors[i * 3 + k] = a.colors[i * 3 + k]! * (1 - t) + b.colors[i * 3 + k]! * t;
     }
     const n = norm3(normals[i * 3]!, normals[i * 3 + 1]!, normals[i * 3 + 2]!);
     normals[i * 3] = n.nx;
     normals[i * 3 + 1] = n.ny;
     normals[i * 3 + 2] = n.nz;
   }
-  return { positions, normals };
+  return { positions, normals, colors };
 }
 
 function disposeAll(...texs: (THREE.DataTexture | undefined)[]) {
@@ -595,7 +634,7 @@ function setShape(name: string, force = false) {
     data = POSES[name]!.build();
     poseCache.set(name, data);
   }
-  const { posTex: newPos, normTex: newNorm } = makeTextures(data);
+  const { posTex: newPos, normTex: newNorm, colorTex: newColor } = makeTextures(data);
   currentShape = name;
   spinAngle = 0.5;
 
@@ -607,6 +646,12 @@ function setShape(name: string, force = false) {
     pointsMat.uniforms.uNormTo!.value = newNorm;
     fromPosTex = toPosTex = activePosTex = newPos;
     fromNormTex = toNormTex = activeNormTex = newNorm;
+    pointsMat.uniforms.uColorFromTex!.value = newColor;
+    pointsMat.uniforms.uColorToTex!.value = newColor;
+    fromColorTex = toColorTex = activeColorTex = newColor;
+    fromColorMix = toColorMix = activeColorMix = POSES[name]!.useColor ? 1 : 0;
+    pointsMat.uniforms.uColorMixFrom!.value = activeColorMix;
+    pointsMat.uniforms.uColorMixTo!.value = activeColorMix;
     fromData = toData = activeData = data;
     switching = false;
     setSwitch(1);
@@ -615,23 +660,31 @@ function setShape(name: string, force = false) {
   }
 
   if (reduced) {
-    const old = [activePosTex, activeNormTex, toPosTex, toNormTex];
+    const old = [activePosTex, activeNormTex, toPosTex, toNormTex, activeColorTex, toColorTex];
     velUniforms.uTargetFrom!.value = newPos;
     velUniforms.uTargetTo!.value = newPos;
     pointsMat.uniforms.uNormFrom!.value = newNorm;
     pointsMat.uniforms.uNormTo!.value = newNorm;
     fromPosTex = toPosTex = activePosTex = newPos;
     fromNormTex = toNormTex = activeNormTex = newNorm;
+    pointsMat.uniforms.uColorFromTex!.value = newColor;
+    pointsMat.uniforms.uColorToTex!.value = newColor;
+    fromColorTex = toColorTex = activeColorTex = newColor;
+    fromColorMix = toColorMix = activeColorMix = POSES[name]!.useColor ? 1 : 0;
+    pointsMat.uniforms.uColorMixFrom!.value = activeColorMix;
+    pointsMat.uniforms.uColorMixTo!.value = activeColorMix;
     fromData = toData = activeData = data;
     switching = false;
     setSwitch(1);
-    disposeAll(...old.filter((t) => t !== newPos && t !== newNorm));
+    disposeAll(...old.filter((t) => t !== newPos && t !== newNorm && t !== newColor));
     settle();
     return;
   }
 
   let startPosTex: THREE.DataTexture;
   let startNormTex: THREE.DataTexture;
+  let startColorTex: THREE.DataTexture;
+  let startColorMix: number;
   let startData: ShapeData;
   if (switching && fromData && toData && fromPosTex && toPosTex && fromNormTex && toNormTex) {
     // rapid re-target: snapshot the currently blended cloud as the new start
@@ -640,22 +693,35 @@ function setShape(name: string, force = false) {
     const bt = makeTextures(blended);
     startPosTex = bt.posTex;
     startNormTex = bt.normTex;
+    startColorTex = bt.colorTex;
+    startColorMix = fromColorMix * (1 - p) + toColorMix * p;
     startData = blended;
     disposeAll(fromPosTex, toPosTex);
     disposeAll(fromNormTex, toNormTex);
+    disposeAll(fromColorTex, toColorTex);
   } else {
     startPosTex = activePosTex;
     startNormTex = activeNormTex;
+    startColorTex = activeColorTex!;
+    startColorMix = activeColorMix;
     startData = activeData!;
   }
   velUniforms.uTargetFrom!.value = startPosTex;
   velUniforms.uTargetTo!.value = newPos;
   pointsMat.uniforms.uNormFrom!.value = startNormTex;
   pointsMat.uniforms.uNormTo!.value = newNorm;
+  pointsMat.uniforms.uColorFromTex!.value = startColorTex;
+  pointsMat.uniforms.uColorToTex!.value = newColor;
+  pointsMat.uniforms.uColorMixFrom!.value = startColorMix;
+  pointsMat.uniforms.uColorMixTo!.value = POSES[name]!.useColor ? 1 : 0;
   fromPosTex = startPosTex;
   fromNormTex = startNormTex;
+  fromColorTex = startColorTex;
+  fromColorMix = startColorMix;
+  toColorMix = POSES[name]!.useColor ? 1 : 0;
   toPosTex = newPos;
   toNormTex = newNorm;
+  toColorTex = newColor;
   fromData = startData;
   toData = data;
   switching = true;
@@ -779,9 +845,17 @@ function animate(t: number) {
       activePosTex = toPosTex;
       activeNormTex = toNormTex;
       activeData = toData;
+      const oldFromColor = fromColorTex;
+      pointsMat!.uniforms.uColorFromTex!.value = toColorTex;
+      pointsMat!.uniforms.uColorMixFrom!.value = toColorMix;
+      fromColorTex = toColorTex;
+      fromColorMix = toColorMix;
+      activeColorTex = toColorTex;
+      activeColorMix = toColorMix;
       setSwitch(1);
       if (oldFromPos && oldFromPos !== toPosTex) oldFromPos.dispose();
       if (oldFromNorm && oldFromNorm !== toNormTex) oldFromNorm.dispose();
+      if (oldFromColor && oldFromColor !== toColorTex) oldFromColor.dispose();
     }
   }
 
@@ -876,6 +950,10 @@ onMounted(() => {
       uVelTex: { value: null },
       uNormFrom: { value: null },
       uNormTo: { value: null },
+      uColorFromTex: { value: null },
+      uColorToTex: { value: null },
+      uColorMixFrom: { value: 0 },
+      uColorMixTo: { value: 0 },
       uSwitch: { value: 1 },
       uTime: { value: 0 },
       uResolution: { value: new THREE.Vector2(1, 1) },
@@ -1003,6 +1081,8 @@ onMounted(() => {
     pointsMat?.uniforms.uNormTo?.value?.dispose?.();
     velUniforms?.uTargetFrom?.value?.dispose?.();
     velUniforms?.uTargetTo?.value?.dispose?.();
+    pointsMat?.uniforms.uColorFromTex?.value?.dispose?.();
+    pointsMat?.uniforms.uColorToTex?.value?.dispose?.();
     geo.dispose();
     pointsMat?.dispose();
     compute?.dispose();
